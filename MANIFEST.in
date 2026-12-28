@@ -1,0 +1,3 @@
+include LICENSE README.md README_RU.md
+recursive-include tests *.py
+recursive-include bench *.py *.json

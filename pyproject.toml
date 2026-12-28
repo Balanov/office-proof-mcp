@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "office-proof-mcp contributors" }]
+authors = [{ name = "Balanov.PRO" }]
 keywords = ["mcp", "office", "docx", "xlsx", "pptx", "verification"]
 classifiers = [
   "Development Status :: 3 - Alpha",
