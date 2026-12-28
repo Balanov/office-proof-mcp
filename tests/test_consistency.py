@@ -16,6 +16,8 @@ class ConsistencyTests(unittest.TestCase):
             status, _, ev = check_consistency(good, wb)
             self.assertEqual(status, "passed", ev)
             self.assertEqual(ev["matched"], 2)
+            self.assertEqual(ev["comparisons"][0]["cell"], "Summary!B2")
+            self.assertEqual(ev["comparisons"][0]["workbook_value"], 120)
             bad = tmp / "bad.pptx"
             write_presentation(bad, [{"title": "Numbers", "table": {"rows": [["Metric", "Value"], ["Revenue", "999"]], "header": True}}])
             status, _, ev = check_consistency(bad, wb)

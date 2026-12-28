@@ -88,10 +88,11 @@ def _load_source(path: Path) -> tuple[dict[tuple[str, str], Any], dict[str, list
                     if value is not None:
                         cells[(ws.title, cell.coordinate.upper())] = value
                     if isinstance(value, str) and value.strip():
-                        right = ws.cell(row=cell.row, column=cell.column + 1).value
+                        right_cell = ws.cell(row=cell.row, column=cell.column + 1)
+                        right = right_cell.value
                         if right is not None:
                             key = " ".join(value.split()).casefold()
-                            labels.setdefault(key, []).append((f"{ws.title}!{cell.coordinate}", right))
+                            labels.setdefault(key, []).append((f"{ws.title}!{right_cell.coordinate}", right))
     finally:
         wb.close()
     return cells, labels
