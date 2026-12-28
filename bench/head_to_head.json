@@ -1,0 +1,1416 @@
+{
+  "generated_at": "2026-12-28T06:41:44+00:00",
+  "mode": "full",
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.28020-SP0",
+    "office_proof_mcp_version": "0.1.0"
+  },
+  "installs": {
+    "word": {
+      "package": "office-word-mcp-server",
+      "venv": "F:\\mcp-pipeline\\products\\02-office\\.venv-incumbents\\word",
+      "launcher": "F:\\mcp-pipeline\\products\\02-office\\.venv-incumbents\\word\\Scripts\\word_mcp_server.exe",
+      "args": [],
+      "status": "ok",
+      "created": false,
+      "commands": [],
+      "notes": [],
+      "version": "1.1.11",
+      "tool_count": 54,
+      "protocol_version": "2025-06-18"
+    },
+    "pptx": {
+      "package": "office-powerpoint-mcp-server",
+      "venv": "F:\\mcp-pipeline\\products\\02-office\\.venv-incumbents\\pptx",
+      "launcher": "F:\\mcp-pipeline\\products\\02-office\\.venv-incumbents\\pptx\\Scripts\\ppt_mcp_server.exe",
+      "args": [],
+      "status": "ok",
+      "created": false,
+      "commands": [],
+      "notes": [
+        "office-powerpoint-mcp-server 2.0.7 requires mcp<2 to start (installed mcp 1.30.0); the benchmark pins mcp<2 automatically if a fresh install fails"
+      ],
+      "version": "2.0.7",
+      "dependencies": {
+        "mcp": "1.30.0"
+      },
+      "tool_count": 37,
+      "protocol_version": "2025-06-18"
+    },
+    "xlsx": {
+      "package": "excel-mcp-server",
+      "venv": "F:\\mcp-pipeline\\products\\02-office\\.venv-incumbents\\xlsx",
+      "launcher": "F:\\mcp-pipeline\\products\\02-office\\.venv-incumbents\\xlsx\\Scripts\\excel-mcp-server.exe",
+      "args": [
+        "stdio"
+      ],
+      "status": "ok",
+      "created": false,
+      "commands": [],
+      "notes": [],
+      "version": "2.6.2",
+      "tool_count": 46,
+      "protocol_version": "2025-06-18"
+    }
+  },
+  "corpus": {
+    "small": {
+      "docx_paragraphs": 40,
+      "docx_term_paragraphs": [
+        3,
+        12,
+        27,
+        35
+      ],
+      "docx_table_rows": 5,
+      "docx_table_cols": 4,
+      "pptx_slides": 3,
+      "pptx_target_slide": 2,
+      "xlsx_rows": 40,
+      "xlsx_formula_every": 4
+    },
+    "large": {
+      "docx_paragraphs": 700,
+      "docx_term_paragraphs": [
+        12,
+        155,
+        301,
+        444,
+        560,
+        689
+      ],
+      "docx_table_rows": 5,
+      "docx_table_cols": 4,
+      "pptx_slides": 40,
+      "pptx_target_slide": 25,
+      "xlsx_rows": 2000,
+      "xlsx_formula_every": 8
+    },
+    "defect_fixtures": {
+      "defective": 13,
+      "clean": 8
+    }
+  },
+  "axis_a": {
+    "metric": "tiktoken o200k_base tokens summed over every tool result text block needed to complete the task, including required discovery/open calls (PowerPoint open_presentation, Excel describe_workbook)",
+    "target_ratio": 5.0,
+    "task_order": [
+      "docx_find",
+      "docx_table",
+      "pptx_slide",
+      "xlsx_formulas"
+    ],
+    "tasks": {
+      "docx_find": {
+        "description": "Find every paragraph that mentions 'zephyr'",
+        "document": "docx",
+        "incumbent": "word"
+      },
+      "docx_table": {
+        "description": "Extract the first table (headers and all cells)",
+        "document": "docx",
+        "incumbent": "word"
+      },
+      "pptx_slide": {
+        "description": "Read the text of the target slide (2 small / 25 large)",
+        "document": "pptx",
+        "incumbent": "pptx"
+      },
+      "xlsx_formulas": {
+        "description": "List every formula cell with sheet, coordinate and formula text",
+        "document": "xlsx",
+        "incumbent": "xlsx"
+      }
+    },
+    "sizes": {
+      "small": {
+        "docx_find": {
+          "document": "docx",
+          "description": "Find every paragraph that mentions 'zephyr'",
+          "ours": {
+            "tokens": 130,
+            "calls": [
+              {
+                "tool": "docx_find",
+                "tokens": 130,
+                "chars": 560
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 4,
+              "found_markers": 4,
+              "missing_markers": [],
+              "reported_occurrences": 4,
+              "expected_occurrences": 4
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "word",
+            "tokens": 220,
+            "calls": [
+              {
+                "tool": "find_text_in_document",
+                "tokens": 220,
+                "chars": 859
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 4,
+              "found_markers": 4,
+              "missing_markers": [],
+              "reported_occurrences": 4,
+              "expected_occurrences": 4
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 1.6923
+        },
+        "docx_table": {
+          "document": "docx",
+          "description": "Extract the first table (headers and all cells)",
+          "ours": {
+            "tokens": 159,
+            "calls": [
+              {
+                "tool": "docx_table",
+                "tokens": 159,
+                "chars": 475
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 16,
+              "found_markers": 16,
+              "missing_markers": [],
+              "text_chars": 475
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "word",
+            "tokens": 835,
+            "calls": [
+              {
+                "tool": "get_document_text",
+                "tokens": 835,
+                "chars": 4120
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 16,
+              "found_markers": 16,
+              "missing_markers": [],
+              "text_chars": 4120
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 5.2516
+        },
+        "pptx_slide": {
+          "document": "pptx",
+          "description": "Read the text of the target slide (2 small / 25 large)",
+          "ours": {
+            "tokens": 32,
+            "calls": [
+              {
+                "tool": "pptx_slide",
+                "tokens": 32,
+                "chars": 120
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 2,
+              "found_markers": 2,
+              "missing_markers": [],
+              "text_chars": 120
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "pptx",
+            "tokens": 164,
+            "calls": [
+              {
+                "tool": "open_presentation",
+                "tokens": 63,
+                "chars": 215
+              },
+              {
+                "tool": "extract_slide_text",
+                "tokens": 101,
+                "chars": 344
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 2,
+              "found_markers": 2,
+              "missing_markers": [],
+              "text_chars": 344
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 5.125
+        },
+        "xlsx_formulas": {
+          "document": "xlsx",
+          "description": "List every formula cell with sheet, coordinate and formula text",
+          "ours": {
+            "tokens": 298,
+            "calls": [
+              {
+                "tool": "xlsx_formulas",
+                "tokens": 298,
+                "chars": 788
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_formulas": 11,
+              "returned_formulas": 11,
+              "missing_count": 0,
+              "extra_count": 0,
+              "missing_sample": [],
+              "extra_sample": []
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "xlsx",
+            "tokens": 978,
+            "calls": [
+              {
+                "tool": "describe_workbook",
+                "tokens": 54,
+                "chars": 184
+              },
+              {
+                "tool": "read_range",
+                "tokens": 894,
+                "chars": 1686
+              },
+              {
+                "tool": "read_range",
+                "tokens": 30,
+                "chars": 82
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_formulas": 11,
+              "returned_formulas": 11,
+              "missing_count": 0,
+              "extra_count": 0,
+              "missing_sample": [],
+              "extra_sample": []
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 3.2819
+        }
+      },
+      "large": {
+        "docx_find": {
+          "document": "docx",
+          "description": "Find every paragraph that mentions 'zephyr'",
+          "ours": {
+            "tokens": 188,
+            "calls": [
+              {
+                "tool": "docx_find",
+                "tokens": 188,
+                "chars": 826
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 6,
+              "found_markers": 6,
+              "missing_markers": [],
+              "reported_occurrences": 6,
+              "expected_occurrences": 6
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "word",
+            "tokens": 310,
+            "calls": [
+              {
+                "tool": "find_text_in_document",
+                "tokens": 310,
+                "chars": 1239
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 6,
+              "found_markers": 6,
+              "missing_markers": [],
+              "reported_occurrences": 6,
+              "expected_occurrences": 6
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 1.6489
+        },
+        "docx_table": {
+          "document": "docx",
+          "description": "Extract the first table (headers and all cells)",
+          "ours": {
+            "tokens": 159,
+            "calls": [
+              {
+                "tool": "docx_table",
+                "tokens": 159,
+                "chars": 475
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 16,
+              "found_markers": 16,
+              "missing_markers": [],
+              "text_chars": 475
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "word",
+            "tokens": 12065,
+            "calls": [
+              {
+                "tool": "get_document_text",
+                "tokens": 12065,
+                "chars": 64872
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 16,
+              "found_markers": 16,
+              "missing_markers": [],
+              "text_chars": 64872
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 75.8805
+        },
+        "pptx_slide": {
+          "document": "pptx",
+          "description": "Read the text of the target slide (2 small / 25 large)",
+          "ours": {
+            "tokens": 32,
+            "calls": [
+              {
+                "tool": "pptx_slide",
+                "tokens": 32,
+                "chars": 121
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 2,
+              "found_markers": 2,
+              "missing_markers": [],
+              "text_chars": 121
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "pptx",
+            "tokens": 164,
+            "calls": [
+              {
+                "tool": "open_presentation",
+                "tokens": 63,
+                "chars": 216
+              },
+              {
+                "tool": "extract_slide_text",
+                "tokens": 101,
+                "chars": 345
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_markers": 2,
+              "found_markers": 2,
+              "missing_markers": [],
+              "text_chars": 345
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 5.125
+        },
+        "xlsx_formulas": {
+          "document": "xlsx",
+          "description": "List every formula cell with sheet, coordinate and formula text",
+          "ours": {
+            "tokens": 7259,
+            "calls": [
+              {
+                "tool": "xlsx_formulas",
+                "tokens": 7259,
+                "chars": 19273
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_formulas": 251,
+              "returned_formulas": 251,
+              "missing_count": 0,
+              "extra_count": 0,
+              "missing_sample": [],
+              "extra_sample": []
+            },
+            "error": null
+          },
+          "incumbent": {
+            "server": "xlsx",
+            "tokens": 46265,
+            "calls": [
+              {
+                "tool": "describe_workbook",
+                "tokens": 55,
+                "chars": 186
+              },
+              {
+                "tool": "read_range",
+                "tokens": 38084,
+                "chars": 75796
+              },
+              {
+                "tool": "read_range",
+                "tokens": 8095,
+                "chars": 15780
+              },
+              {
+                "tool": "read_range",
+                "tokens": 31,
+                "chars": 84
+              }
+            ],
+            "equivalent": true,
+            "detail": {
+              "expected_formulas": 251,
+              "returned_formulas": 251,
+              "missing_count": 0,
+              "extra_count": 0,
+              "missing_sample": [],
+              "extra_sample": []
+            },
+            "error": null
+          },
+          "counted": true,
+          "ratio": 6.3735
+        }
+      }
+    },
+    "per_incumbent": {
+      "word": {
+        "tasks": [
+          "docx_find",
+          "docx_table"
+        ],
+        "target_ratio": 5.0,
+        "description": "office-word-mcp-server vs office-proof-mcp",
+        "small": {
+          "ours_tokens_total": 289,
+          "incumbent_tokens_total": 1055,
+          "ratio": 3.6505,
+          "counted_tasks": [
+            "docx_find",
+            "docx_table"
+          ],
+          "excluded_tasks": []
+        },
+        "large": {
+          "ours_tokens_total": 347,
+          "incumbent_tokens_total": 12375,
+          "ratio": 35.6628,
+          "counted_tasks": [
+            "docx_find",
+            "docx_table"
+          ],
+          "excluded_tasks": [],
+          "meets_target": true
+        }
+      },
+      "pptx": {
+        "tasks": [
+          "pptx_slide"
+        ],
+        "target_ratio": 5.0,
+        "description": "office-powerpoint-mcp-server vs office-proof-mcp",
+        "small": {
+          "ours_tokens_total": 32,
+          "incumbent_tokens_total": 164,
+          "ratio": 5.125,
+          "counted_tasks": [
+            "pptx_slide"
+          ],
+          "excluded_tasks": []
+        },
+        "large": {
+          "ours_tokens_total": 32,
+          "incumbent_tokens_total": 164,
+          "ratio": 5.125,
+          "counted_tasks": [
+            "pptx_slide"
+          ],
+          "excluded_tasks": [],
+          "meets_target": true
+        }
+      },
+      "xlsx": {
+        "tasks": [
+          "xlsx_formulas"
+        ],
+        "target_ratio": 5.0,
+        "description": "excel-mcp-server vs office-proof-mcp",
+        "small": {
+          "ours_tokens_total": 298,
+          "incumbent_tokens_total": 978,
+          "ratio": 3.2819,
+          "counted_tasks": [
+            "xlsx_formulas"
+          ],
+          "excluded_tasks": []
+        },
+        "large": {
+          "ours_tokens_total": 7259,
+          "incumbent_tokens_total": 46265,
+          "ratio": 6.3735,
+          "counted_tasks": [
+            "xlsx_formulas"
+          ],
+          "excluded_tasks": [],
+          "meets_target": true
+        }
+      }
+    }
+  },
+  "axis_b": {
+    "ours": {
+      "defective_total": 13,
+      "detected": 13,
+      "detection_rate": 1.0,
+      "clean_total": 8,
+      "false_alarms": 0,
+      "false_alarm_rate": 0.0,
+      "detection_target": 0.9,
+      "false_alarm_limit": 0.1,
+      "pass_flag": true,
+      "fixtures": [
+        {
+          "name": "formula_wrong_cached_single",
+          "group": "wrong cached formula",
+          "format": "xlsx",
+          "expected": "defect",
+          "expected_check": "formulas",
+          "proven": false,
+          "statuses": {
+            "formulas": "failed",
+            "layout": "skipped",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "formulas"
+          ],
+          "evidence_chain_head": "ed42da2536a239fda5e9db3109fc51a7e432a5f60218c02bb5fbc3707e284f1c",
+          "evidence_records": 5,
+          "evidence_report_digest": "45ae1434ec1e6a36c8b0d8a31963973941981ac099b5dc11dd38e7dde09469d7",
+          "detected": true
+        },
+        {
+          "name": "formula_wrong_cached_two_sheets",
+          "group": "wrong cached formula",
+          "format": "xlsx",
+          "expected": "defect",
+          "expected_check": "formulas",
+          "proven": false,
+          "statuses": {
+            "formulas": "failed",
+            "layout": "skipped",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "formulas"
+          ],
+          "evidence_chain_head": "2e67e4bea16c3e0ac4c3fd54f02774c1d7fa8ee8b309bcaa2794e31ea497a8a2",
+          "evidence_records": 5,
+          "evidence_report_digest": "966679db3523e2ec83ab02a7ff2afe08077e79157c562e4acc285edea3e95faf",
+          "detected": true
+        },
+        {
+          "name": "pptx_overflow_bullets",
+          "group": "text overflow",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "f5993965802f8a6e48200191d9f21b9b5073566b9e92d22b17aa35221395e613",
+          "evidence_records": 5,
+          "evidence_report_digest": "3cc3e7180aad8d989f57d7dc59e6031c4037df7a9132573f538c21873d55f2cd",
+          "detected": true
+        },
+        {
+          "name": "pptx_overflow_unbreakable",
+          "group": "text overflow",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "fbc7e2dd2238a65c17aa8db97bc03d7611ef27be87dfa98764e39d81cab2199b",
+          "evidence_records": 5,
+          "evidence_report_digest": "ff0abea334d06dd21258638c2e3d2b7fe0bc346e488fc50b3b3a5dadf1387c78",
+          "detected": true
+        },
+        {
+          "name": "pptx_shape_off_left",
+          "group": "shape outside slide",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "ae3e157e0b213d52151ce2e1615e364ff3cf24884609a3962e74b8e5ac949f66",
+          "evidence_records": 5,
+          "evidence_report_digest": "e56748bb8681eea81acd6559db96fef1264d6d3ec1324e45b5405e0f51e311f5",
+          "detected": true
+        },
+        {
+          "name": "pptx_shape_off_bottom",
+          "group": "shape outside slide",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "b790314e0209895fd9ecc33c2cd84de8bf0e782533a1195fbfd3fce05903ff42",
+          "evidence_records": 5,
+          "evidence_report_digest": "7c65971ca72ca673dfa1ef399f97366242cc358529dfa2c7ab54eb23227e0bf8",
+          "detected": true
+        },
+        {
+          "name": "pptx_empty_placeholder",
+          "group": "empty placeholder",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "a080a9655273f65ce8646060d1cc88144837e9499a26e86c9c99a7d316659504",
+          "evidence_records": 5,
+          "evidence_report_digest": "3f7655cb5433ec0d601143dd2b78811d2fd5814bbd30850eb69d0386d3bf6cf1",
+          "detected": true
+        },
+        {
+          "name": "pptx_undeclared_font",
+          "group": "undeclared font",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "de0de2d4d777ce457518ccd61626ea9b64dfefb69606179a69afc497bb2376d4",
+          "evidence_records": 5,
+          "evidence_report_digest": "f9bf238c0222c13e0bd78fc63dad4b1ca26e41b2e43f8f7fbea4fbdc7325249d",
+          "detected": true
+        },
+        {
+          "name": "docx_undeclared_font",
+          "group": "undeclared font",
+          "format": "docx",
+          "expected": "defect",
+          "expected_check": "layout",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "failed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "layout"
+          ],
+          "evidence_chain_head": "0e50c7c00e9528480f93af9cb07d3397b9f076a2021884d5be345aeed6767395",
+          "evidence_records": 5,
+          "evidence_report_digest": "cf4789210e6cc4326b4f6cba10c96b13d8ba333a52b16694200b8c95443fa756",
+          "detected": true
+        },
+        {
+          "name": "deck_source_mismatch_table",
+          "group": "deck/source mismatch",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "consistency",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "failed",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "consistency"
+          ],
+          "evidence_chain_head": "6d3548d1fa5f68a4be5e5cb7975b042370f02ea7c99ff327c1c02682f5b8b05d",
+          "evidence_records": 5,
+          "evidence_report_digest": "1de616e5ec0909a11c967d18cb692a0bedf3bd468e37fc70b72be988643fc283",
+          "detected": true
+        },
+        {
+          "name": "deck_source_mismatch_explicit",
+          "group": "deck/source mismatch",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "consistency",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "failed",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [
+            "consistency"
+          ],
+          "evidence_chain_head": "95843b2a94bddf78f623ba297cc440450f5a8b16e61d0ecc95a32372f27c21dc",
+          "evidence_records": 5,
+          "evidence_report_digest": "42108728d7c6d31e67c7d22112924ca9d791f0539a9dc9dad64921f5b2acc031",
+          "detected": true
+        },
+        {
+          "name": "tamper_xlsx_after_verify",
+          "group": "tampered after verification",
+          "format": "xlsx",
+          "expected": "defect",
+          "expected_check": "artifact",
+          "proven": false,
+          "statuses": {
+            "formulas": "passed",
+            "layout": "skipped",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "failed"
+          },
+          "failed_checks": [
+            "artifact"
+          ],
+          "evidence_chain_head": "d7779157eab7cacf7796ce30bce302636c6a3f320cfe0ec04081d839484c4241",
+          "evidence_records": 5,
+          "evidence_report_digest": "ebe753c9425568506519eaa2b2b97d98edf11a71b2a5fd6393a0383f6404e6b6",
+          "detected": true
+        },
+        {
+          "name": "tamper_pptx_after_verify",
+          "group": "tampered after verification",
+          "format": "pptx",
+          "expected": "defect",
+          "expected_check": "artifact",
+          "proven": false,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "failed"
+          },
+          "failed_checks": [
+            "artifact"
+          ],
+          "evidence_chain_head": "e2bf08d77334bccf12fe6a1ba49fbb07fe9823ee5b373a4495089b0ce0195e30",
+          "evidence_records": 5,
+          "evidence_report_digest": "232725f284a010ab4c994540857209b09cb51d8734ad511c30c89e701d1a42a9",
+          "detected": true
+        },
+        {
+          "name": "clean_docx_basic",
+          "group": "clean",
+          "format": "docx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "76250749651e7907117ae02d9af08f0a3b09187f600fdf2e2a3116d5c0ef9146",
+          "evidence_records": 5,
+          "evidence_report_digest": "1b7115e5b6860f85a6cfa0e631885da06220f13d6dd4d43512214af7678f3be9",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_docx_heading_table",
+          "group": "clean",
+          "format": "docx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "8980d387b0ca635004f71fa1f33aa38331a0b2857ece43e0ccab73b28c68f5cf",
+          "evidence_records": 5,
+          "evidence_report_digest": "3b12233aa5b8a1062ae9e3a582779e1e69b769d38cf250bebb7f0051f209399c",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_xlsx_computed_formulas",
+          "group": "clean",
+          "format": "xlsx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "passed",
+            "layout": "skipped",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "b8a887ed1e046509000e6ce88f5632a8c70fe5c8d4e737736d7d35040392be29",
+          "evidence_records": 5,
+          "evidence_report_digest": "be3e7cf2b96bfff11de172fedb4aea5548338e6a06cbe66a30afa2a746eefa11",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_xlsx_static",
+          "group": "clean",
+          "format": "xlsx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "passed",
+            "layout": "skipped",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "0b46c431f118ee79a8906623ad56966cefb7e02c54b011b5cf4f9df73a09afae",
+          "evidence_records": 5,
+          "evidence_report_digest": "0b4e3188578ee02866397abd7ae7c5ef47ce9f86d8c5a208556644ac3e364e75",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_xlsx_edited",
+          "group": "clean",
+          "format": "xlsx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "passed",
+            "layout": "skipped",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "a99a1259c72771b01c6699404050b95b8d6e9a7d2d8c86d7d44ec1cdf2229b06",
+          "evidence_records": 5,
+          "evidence_report_digest": "4539d5115669c36e76aa98008578dbf9052d5afce50586f1f528d666a8f58ea1",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_pptx_basic",
+          "group": "clean",
+          "format": "pptx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "skipped",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "92339d3536dc7d947d98248fe59067744bf7aea31cd4688041116d4989b16b6b",
+          "evidence_records": 5,
+          "evidence_report_digest": "b11e5faaf22b1452efdd1065ca1b6bad9184bac6a70d3ddd6e213eb4c839ad42",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_pptx_consistent_source",
+          "group": "clean",
+          "format": "pptx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "passed",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "933f945ab16e02d6915168637de4282e98eb53be7acd4f4d3e95693335408c24",
+          "evidence_records": 5,
+          "evidence_report_digest": "32b611b2d74a543c894bacaae73483059d5bd58e9127d370e84c1bc5eb298392",
+          "false_alarm": false
+        },
+        {
+          "name": "clean_pptx_explicit_refs",
+          "group": "clean",
+          "format": "pptx",
+          "expected": "clean",
+          "expected_check": null,
+          "proven": true,
+          "statuses": {
+            "formulas": "skipped",
+            "layout": "passed",
+            "consistency": "passed",
+            "integrity": "passed",
+            "artifact": "passed"
+          },
+          "failed_checks": [],
+          "evidence_chain_head": "a9e47cdc7375bff66aa43c43bc3a524a82708eb1c43c41270deeb3a88ef546f6",
+          "evidence_records": 5,
+          "evidence_report_digest": "4e08392d5fc4d118bb33f333ab1cdd70e40f0dac6d82d31d755ea0727b9327ce",
+          "false_alarm": false
+        }
+      ]
+    },
+    "incumbents": {
+      "word": {
+        "tools_scanned": 54,
+        "verification_available": false,
+        "matching_tools": [
+          {
+            "name": "add_footnote_robust",
+            "matched_terms": [
+              "validat"
+            ],
+            "classification": "footnote insertion helper with input validation; not whole-file verification"
+          },
+          {
+            "name": "validate_document_footnotes",
+            "matched_terms": [
+              "validat"
+            ],
+            "classification": "narrow footnote validation helper; does not check formulas, layout, consistency or artifact hash"
+          }
+        ],
+        "note": "No incumbent tool performs fail-closed whole-file verification (formulas + layout + consistency + artifact hash); matches are narrow helpers or text/formatting tools and are not added to the detection-rate denominator."
+      },
+      "pptx": {
+        "tools_scanned": 37,
+        "verification_available": false,
+        "matching_tools": [
+          {
+            "name": "manage_text",
+            "matched_terms": [
+              "validat"
+            ],
+            "classification": "text run formatting/validation helper; not whole-file verification"
+          }
+        ],
+        "note": "No incumbent tool performs fail-closed whole-file verification (formulas + layout + consistency + artifact hash); matches are narrow helpers or text/formatting tools and are not added to the detection-rate denominator."
+      },
+      "xlsx": {
+        "tools_scanned": 46,
+        "verification_available": false,
+        "matching_tools": [
+          {
+            "name": "describe_sheet",
+            "matched_terms": [
+              "validat"
+            ],
+            "classification": "sheet metadata reader (mentions data-validation objects); not verification"
+          },
+          {
+            "name": "trace_formula",
+            "matched_terms": [
+              "audit"
+            ],
+            "classification": "formula audit/recalculation helper; does not produce a fail-closed file proof or artifact hash"
+          },
+          {
+            "name": "add_data_validation",
+            "matched_terms": [
+              "validat"
+            ],
+            "classification": "adds Excel data-validation rules; not a verification check"
+          }
+        ],
+        "note": "No incumbent tool performs fail-closed whole-file verification (formulas + layout + consistency + artifact hash); matches are narrow helpers or text/formatting tools and are not added to the detection-rate denominator."
+      }
+    }
+  },
+  "axis_c": {
+    "ours": {
+      "successes": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "per_incumbent": {
+      "word": {
+        "tasks": [
+          "docx_replace_paragraph"
+        ],
+        "successes": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "pptx": {
+        "tasks": [
+          "pptx_add_slide_table"
+        ],
+        "successes": 1,
+        "total": 1,
+        "rate": 1.0
+      },
+      "xlsx": {
+        "tasks": [
+          "xlsx_set_formula",
+          "xlsx_rename_sheet"
+        ],
+        "successes": 2,
+        "total": 2,
+        "rate": 1.0
+      }
+    },
+    "tasks": [
+      {
+        "id": "xlsx_set_formula",
+        "description": "Excel: set D2 to formula =B2*C2",
+        "server": "xlsx",
+        "ours": {
+          "success": true,
+          "calls": [
+            {
+              "tool": "xlsx_set_cells",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "sheet": "Data",
+            "cell": "D2",
+            "value": "=B2*C2",
+            "expected": "=B2*C2"
+          },
+          "error": null
+        },
+        "incumbent": {
+          "server": "xlsx",
+          "success": true,
+          "calls": [
+            {
+              "tool": "write_range",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "sheet": "Data",
+            "cell": "D2",
+            "value": "=B2*C2",
+            "expected": "=B2*C2"
+          },
+          "error": null
+        }
+      },
+      {
+        "id": "docx_replace_paragraph",
+        "description": "Word: replace paragraph index 3 with 'Replaced paragraph text.'",
+        "server": "word",
+        "ours": {
+          "success": true,
+          "calls": [
+            {
+              "tool": "docx_replace",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "index": 3,
+            "actual": "Replaced paragraph text.",
+            "expected": "Replaced paragraph text.",
+            "paragraph_count": 6
+          },
+          "error": null
+        },
+        "incumbent": {
+          "server": "word",
+          "success": true,
+          "calls": [
+            {
+              "tool": "get_paragraph_text_from_document",
+              "ok": true
+            },
+            {
+              "tool": "search_and_replace",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "index": 3,
+            "actual": "Replaced paragraph text.",
+            "expected": "Replaced paragraph text.",
+            "paragraph_count": 6
+          },
+          "error": null
+        }
+      },
+      {
+        "id": "pptx_add_slide_table",
+        "description": "PowerPoint: append a slide with a 2x2 table [['Metric','Value'],['Revenue','120']]",
+        "server": "pptx",
+        "ours": {
+          "success": true,
+          "calls": [
+            {
+              "tool": "pptx_add_slide",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "slide_count": 3,
+            "rows": [
+              [
+                "Metric",
+                "Value"
+              ],
+              [
+                "Revenue",
+                "120"
+              ]
+            ],
+            "expected_rows": [
+              [
+                "Metric",
+                "Value"
+              ],
+              [
+                "Revenue",
+                "120"
+              ]
+            ]
+          },
+          "error": null
+        },
+        "incumbent": {
+          "server": "pptx",
+          "success": true,
+          "calls": [
+            {
+              "tool": "open_presentation",
+              "ok": true
+            },
+            {
+              "tool": "add_slide",
+              "ok": true
+            },
+            {
+              "tool": "add_table",
+              "ok": true
+            },
+            {
+              "tool": "save_presentation",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "slide_count": 3,
+            "rows": [
+              [
+                "Metric",
+                "Value"
+              ],
+              [
+                "Revenue",
+                "120"
+              ]
+            ],
+            "expected_rows": [
+              [
+                "Metric",
+                "Value"
+              ],
+              [
+                "Revenue",
+                "120"
+              ]
+            ]
+          },
+          "error": null
+        }
+      },
+      {
+        "id": "xlsx_rename_sheet",
+        "description": "Excel: rename sheet 'Data' to 'Renamed' keeping A1",
+        "server": "xlsx",
+        "ours": {
+          "success": true,
+          "calls": [
+            {
+              "tool": "xlsx_rename_sheet",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "sheets": [
+              "Renamed",
+              "Other"
+            ],
+            "cell": "Renamed!A1",
+            "value": "Keep me",
+            "expected": "Keep me"
+          },
+          "error": null
+        },
+        "incumbent": {
+          "server": "xlsx",
+          "success": true,
+          "calls": [
+            {
+              "tool": "rename_sheet",
+              "ok": true
+            }
+          ],
+          "check_detail": {
+            "sheets": [
+              "Renamed",
+              "Other"
+            ],
+            "cell": "Renamed!A1",
+            "value": "Keep me",
+            "expected": "Keep me"
+          },
+          "error": null
+        }
+      }
+    ]
+  },
+  "elapsed_seconds": 25.4,
+  "gates": {
+    "axis_b_detection": {
+      "gating": true,
+      "passed": true,
+      "value": 1.0,
+      "threshold": 0.9
+    },
+    "axis_b_false_alarms": {
+      "gating": true,
+      "passed": true,
+      "value": 0.0,
+      "threshold": 0.1
+    },
+    "axis_c_ours": {
+      "gating": true,
+      "passed": true,
+      "value": "4/4",
+      "threshold": "all"
+    },
+    "axis_a_large_word": {
+      "gating": true,
+      "passed": true,
+      "value": 35.6628,
+      "threshold": 5.0
+    },
+    "axis_a_large_pptx": {
+      "gating": true,
+      "passed": true,
+      "value": 5.125,
+      "threshold": 5.0
+    },
+    "axis_a_large_xlsx": {
+      "gating": true,
+      "passed": true,
+      "value": 6.3735,
+      "threshold": 5.0
+    }
+  }
+}
