@@ -12,7 +12,7 @@ from openpyxl.utils import get_column_letter, range_boundaries
 from .errors import ToolError
 from .formula_check import try_compute_workbook_values
 from .fsutil import atomic_save, resolve_local_path
-from .ooxml import inject_cached_values
+from .ooxml import inject_cached_values, sha256_file
 
 _SCALARS = (str, int, float, bool, type(None))
 _CELL_RE = re.compile(r"^[A-Z]{1,3}[1-9][0-9]*$")
@@ -392,3 +392,202 @@ def edit_workbook(path: str | Path, operations: Any) -> dict[str, Any]:
 
     atomic_save(target, save)
     return result
+
+
+def list_sheets(path: str | Path) -> dict[str, Any]:
+    """Return sheet names and used dimensions without cell contents."""
+    target = _as_xlsx(resolve_local_path(str(path)), True)
+    wb = _load_wb(target, False)
+    try:
+        names = list(wb.sheetnames)
+        sheets = [{"name": ws.title, "rows": ws.max_row, "cols": ws.max_column} for ws in wb.worksheets]
+    finally:
+        wb.close()
+    return {"path": str(target), "names": names, "sheets": sheets}
+
+
+def _json_scalar(value: Any) -> Any:
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else str(value)
+    if hasattr(value, "isoformat"):
+        try:
+            return value.isoformat()
+        except Exception:
+            pass
+    return str(value)
+
+
+def read_range(
+    path: str | Path,
+    sheet: str,
+    cell_range: str | None = None,
+    include_formulas: bool = False,
+) -> dict[str, Any]:
+    """Return a rectangular value grid for one range, or only that range's formulas."""
+    target = _as_xlsx(resolve_local_path(str(path)), True)
+    if not isinstance(sheet, str) or not sheet:
+        raise ToolError("sheet must be a non-empty string")
+    data = read_workbook(target, sheet=sheet, cell_range=cell_range)
+    ws = data["sheets"][0]
+    if cell_range is None:
+        max_col = max(1, int(ws["max_column"] or 1))
+        max_row = max(1, int(ws["max_row"] or 1))
+        cell_range = f"A1:{get_column_letter(max_col)}{max_row}"
+    min_col, min_row, max_col, max_row = _parse_range(cell_range)
+    grid = [[None for _ in range(max_col - min_col + 1)] for _ in range(max_row - min_row + 1)]
+    formulas: list[dict[str, Any]] = []
+    for cell in ws["cells"]:
+        row_index = cell["row"] - min_row
+        col_index = cell["column"] - min_col
+        if 0 <= row_index < len(grid) and 0 <= col_index < len(grid[0]):
+            grid[row_index][col_index] = _json_scalar(cell["value"])
+            if include_formulas and cell["formula"] is not None:
+                formulas.append({"cell": cell["ref"], "formula": cell["formula"], "cached": _json_scalar(cell["cached"])})
+    result: dict[str, Any] = {"sheet": ws["name"], "range": cell_range, "rows": grid}
+    if include_formulas:
+        result["formulas"] = formulas
+    return result
+
+
+def find_cells(
+    path: str | Path,
+    term: str,
+    sheet: str | None = None,
+    match_case: bool = False,
+    limit: int = 200,
+) -> dict[str, Any]:
+    """Find cells whose value or formula contains term; return compact matches."""
+    target = _as_xlsx(resolve_local_path(str(path)), True)
+    if not isinstance(term, str) or not term:
+        raise ToolError("term must be a non-empty string")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 5000:
+        raise ToolError("limit must be an integer from 1 to 5000")
+    wb_f = _load_wb(target, False)
+    try:
+        wb_v = _load_wb(target, True)
+    except Exception:
+        wb_f.close()
+        raise
+    try:
+        names = list(wb_f.sheetnames)
+        if sheet is not None:
+            if not isinstance(sheet, str) or sheet not in names:
+                raise ToolError(f"unknown sheet {sheet!r}; available: {names}")
+            selected = [sheet]
+        else:
+            selected = names
+        needle = term if match_case else term.casefold()
+        matches: list[dict[str, Any]] = []
+        truncated = False
+        for name in selected:
+            ws = wb_f[name]
+            ws_v = wb_v[name]
+            for row in ws.iter_rows():
+                for cell in row:
+                    raw = cell.value
+                    if raw is None:
+                        continue
+                    is_formula = cell.data_type == "f" or (isinstance(raw, str) and raw.startswith("="))
+                    cached = ws_v[cell.coordinate].value if is_formula else None
+                    candidates = [raw]
+                    if is_formula and cached is not None:
+                        candidates.append(cached)
+                    haystacks = [str(_json_scalar(item)) for item in candidates]
+                    if not match_case:
+                        haystacks = [text.casefold() for text in haystacks]
+                    if not any(needle in text for text in haystacks):
+                        continue
+                    if len(matches) >= limit:
+                        truncated = True
+                        break
+                    shown = cached if is_formula and cached is not None else raw
+                    matches.append({"sheet": name, "cell": cell.coordinate, "value": _json_scalar(shown)})
+                if truncated:
+                    break
+            if truncated:
+                break
+        return {"count": len(matches), "matches": matches, "truncated": truncated}
+    finally:
+        wb_f.close()
+        wb_v.close()
+
+
+def list_formulas(path: str | Path, sheet: str | None = None) -> dict[str, Any]:
+    """Return every formula cell with its formula text and cached value."""
+    from .formula_check import formula_cells_from_workbook
+
+    target = _as_xlsx(resolve_local_path(str(path)), True)
+    if sheet is not None:
+        if not isinstance(sheet, str) or not sheet:
+            raise ToolError("sheet must be a non-empty string")
+        names = list_sheets(target)["names"]
+        if sheet not in names:
+            raise ToolError(f"unknown sheet {sheet!r}; available: {names}")
+    try:
+        cells = formula_cells_from_workbook(target)
+    except ToolError:
+        raise
+    except Exception as exc:
+        raise ToolError(f"cannot read formula cells: {type(exc).__name__}: {exc}") from exc
+    if sheet is not None:
+        cells = [cell for cell in cells if cell["sheet"] == sheet]
+    for cell in cells:
+        cell["cached"] = _json_scalar(cell["cached"])
+    return {"count": len(cells), "formulas": cells}
+
+
+def set_cells(path: str | Path, sheet: str, cells: Any) -> dict[str, Any]:
+    """Set values or formulas in one sheet; receipt only, dependents recomputed."""
+    if not isinstance(sheet, str) or not sheet:
+        raise ToolError("sheet must be a non-empty string")
+    if not isinstance(cells, list) or not cells:
+        raise ToolError("cells must be a non-empty list")
+    allowed = {"cell", "value", "formula", "cached", "format"}
+    operations: list[dict[str, Any]] = []
+    for index, item in enumerate(cells):
+        if not isinstance(item, dict):
+            raise ToolError(f"cells[{index}] must be an object")
+        unknown = set(item) - allowed
+        if unknown:
+            raise ToolError(f"cells[{index}] has unknown keys {sorted(unknown)}")
+        if not isinstance(item.get("cell"), str):
+            raise ToolError(f"cells[{index}] needs a string cell reference")
+        operations.append({"op": "set_cell", "sheet": sheet, **item})
+    target = _as_xlsx(resolve_local_path(str(path)), True)
+    result = edit_workbook(target, operations)
+    return {
+        "ok": True, "path": result["path"], "sheet": sheet, "updated": len(cells),
+        "formula_cells": result["formula_cells"], "uncached": result["uncached_formula_cells"],
+        "sha256": sha256_file(target),
+    }
+
+
+def rename_sheet(path: str | Path, old_name: str, new_name: str) -> dict[str, Any]:
+    """Rename one worksheet and return a short receipt."""
+    target = _as_xlsx(resolve_local_path(str(path)), True)
+    if not isinstance(old_name, str) or not old_name:
+        raise ToolError("old_name must be a non-empty string")
+    if not isinstance(new_name, str) or not new_name.strip():
+        raise ToolError("new_name must be a non-empty string")
+    if len(new_name) > 31 or any(ch in new_name for ch in "[]:*?/\\"):
+        raise ToolError("new_name must be 1-31 characters and contain none of [ ] : * ? / \\")
+    wb = _load_wb(target, False)
+    try:
+        if old_name not in wb.sheetnames:
+            raise ToolError(f"unknown sheet {old_name!r}; available: {wb.sheetnames}")
+        if new_name != old_name:
+            existing = {name.casefold() for name in wb.sheetnames if name != old_name}
+            if new_name.casefold() in existing:
+                raise ToolError(f"sheet already exists: {new_name}")
+            try:
+                wb[old_name].title = new_name
+            except Exception as exc:
+                raise ToolError(f"cannot rename sheet: {exc}") from exc
+        sheets = list(wb.sheetnames)
+        atomic_save(target, lambda tmp: wb.save(str(tmp)))
+    finally:
+        wb.close()
+    return {"ok": True, "path": str(target), "from": old_name, "to": new_name,
+            "sheets": sheets, "sha256": sha256_file(target)}
