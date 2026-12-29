@@ -1,8 +1,22 @@
 # office-proof-mcp
 
-[![Perfect layout. Wrong number.](docs/readme/field-note.svg)](https://github.com/Balanov/office-proof-mcp/blob/c8c293703b3cf967ec34527ace870e29c1f4e915/bench/head_to_head.json)
+<a href="https://raw.githubusercontent.com/Balanov/office-proof-mcp/main/docs/readme/field-note.svg?inline=1"><img width="100%" src="https://raw.githubusercontent.com/Balanov/office-proof-mcp/main/docs/readme/field-note.svg?inline=1" alt="Perfect layout. Wrong number."></a>
 
-**[Inspect the recorded checks](https://github.com/Balanov/office-proof-mcp/blob/c8c293703b3cf967ec34527ace870e29c1f4e915/bench/head_to_head.json)** · With the workbook attached, a slide that reports 999 instead of 120 fails the consistency check even though its layout passes.
+<details>
+<summary><strong>Why did the slide fail? Compare the four recorded checks</strong></summary>
+
+| Slide content | Workbook | Slide | `proven` |
+|---|---:|---:|:---:|
+| Table, matching label | 120 | 999 | false |
+| Table, matching label | 120 | 120 | true |
+| Body, explicit cell reference | 120 | 999 | false |
+| Body, explicit cell reference | 120 | 120 | true |
+
+These are saved benchmark cases. A source workbook was supplied. The body examples use explicit references, not automatic interpretation of arbitrary text.
+
+**[Inspect the recorded checks](https://github.com/Balanov/office-proof-mcp/blob/c8c293703b3cf967ec34527ace870e29c1f4e915/bench/head_to_head.json)**
+
+</details>
 
 A local-first MCP server that creates, reads, edits and **proves** Microsoft Word (`.docx`), Excel (`.xlsx`) and PowerPoint (`.pptx`) files. Read tools return only the slice you ask for (a paragraph, a table, one slide, a cell range, formula cells), write tools return short receipts, and `office_verify` runs deterministic checks — formula recomputation, layout, deck/workbook consistency, package integrity and artifact sha256 — then seals the result with a hash-chained evidence record. **`proven` is fail-closed**: every blocking check must be `passed`; a `skipped` blocking check (for example formulas without the optional backend) makes `proven: false`.
 
