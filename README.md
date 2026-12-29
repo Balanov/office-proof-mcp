@@ -1,5 +1,9 @@
 # office-proof-mcp
 
+[![Perfect layout. Wrong number.](docs/readme/field-note.svg)](https://github.com/Balanov/office-proof-mcp/blob/c8c293703b3cf967ec34527ace870e29c1f4e915/bench/head_to_head.json)
+
+**[Inspect the recorded checks](https://github.com/Balanov/office-proof-mcp/blob/c8c293703b3cf967ec34527ace870e29c1f4e915/bench/head_to_head.json)** · With the workbook attached, a slide that reports 999 instead of 120 fails the consistency check even though its layout passes.
+
 A local-first MCP server that creates, reads, edits and **proves** Microsoft Word (`.docx`), Excel (`.xlsx`) and PowerPoint (`.pptx`) files. Read tools return only the slice you ask for (a paragraph, a table, one slide, a cell range, formula cells), write tools return short receipts, and `office_verify` runs deterministic checks — formula recomputation, layout, deck/workbook consistency, package integrity and artifact sha256 — then seals the result with a hash-chained evidence record. **`proven` is fail-closed**: every blocking check must be `passed`; a `skipped` blocking check (for example formulas without the optional backend) makes `proven: false`.
 
 - Python >= 3.10, MIT, no telemetry, no network calls, no Microsoft Office installation required.
