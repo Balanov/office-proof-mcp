@@ -106,7 +106,7 @@ The following was captured from a live `office-proof-mcp stdio` session. Paths a
 ```text
 → initialize {"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{...}}
 ← {"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},
-   "serverInfo":{"name":"office-proof-mcp","version":"0.1.1","title":"office-proof-mcp"}, ...}
+   "serverInfo":{"name":"office-proof-mcp","version":"0.1.2","title":"office-proof-mcp"}, ...}
 → tools/list
 ← 18 tools: docx_outline, docx_find, docx_paragraph, docx_table, docx_create, docx_replace,
   xlsx_sheets, xlsx_range, xlsx_find, xlsx_formulas, xlsx_create, xlsx_set_cells,
@@ -116,18 +116,18 @@ The following was captured from a live `office-proof-mcp stdio` session. Paths a
    "rows":[["Metric","Value"],["Revenue",120],["Profit",{"formula":"=B2-40"}]]}]}
 ← {"ok":true,"path":"demo/source.xlsx","sheets":["Summary"],"rows":3,"formula_cells":1,
    "cached_values_written":1,"uncached":[],
-   "sha256":"b1e54cb5a3d758729ddb21b51bbfd4cf1969eeff6f42121521f53b77eb13f266"}
+   "sha256":"73f1051345bcb3ac942fa1572c9055d222dd24dd1a557c50b212a350527e9a23"}
 
 → tools/call pptx_create {"path":"demo/deck.pptx","title":"Demo deck","slides":[
    {"title":"Numbers","bullets":["Revenue 120"],
     "table":{"rows":[["Metric","Value"],["Revenue","120"]],"header":true}}]}
 ← {"ok":true,"path":"demo/deck.pptx","format":"pptx","slides":1,
-   "sha256":"70b4c348d08add9f9fa1e2d6301429fa0194571fda8e5cdb4b9d4262693c0600"}
+   "sha256":"6864ef1aaf8ce5c117fd102d1d08cb79ef2597465b0341b2dd02eee5d482ef96"}
 
 → tools/call office_verify {"path":"demo/deck.pptx","source":"demo/source.xlsx"}
 ← {"proven":true,"format":"pptx",
    "artifact":{"path":"demo/deck.pptx",
-               "sha256":"70b4c348d08add9f9fa1e2d6301429fa0194571fda8e5cdb4b9d4262693c0600", ...},
+               "sha256":"6864ef1aaf8ce5c117fd102d1d08cb79ef2597465b0341b2dd02eee5d482ef96", ...},
    "checks":[
      {"id":"formulas","status":"skipped","blocking":false,
       "reason":"formula recomputation applies only to .xlsx workbooks"},
@@ -143,18 +143,18 @@ The following was captured from a live `office-proof-mcp stdio` session. Paths a
      {"id":"artifact","status":"passed","blocking":true,
       "reason":"sha256 recorded; artifact matches the verified bytes"}],
    "evidence":{"genesis":"0000000000000000000000000000000000000000000000000000000000000000",
-     "head":"e0a98c9dda6a8016a94eed4df440da450086a3a2cfcd7e4c247d0a2f0784e8b4",
+     "head":"30d9f5a646bd64ca5dd7be7c02e93921e341a4db49cf86a471fd0e95880923f5",
      "signed":false, "report_digest":"...", "records":[ ... 5 chained records ... ]}}
 
 → tools/call pptx_add_slide {"path":"demo/deck.pptx","title":"Added after proof","bullets":["changed"]}
 ← {"ok":true,"path":"demo/deck.pptx","slides":2,"index":2,
-   "sha256":"acb901291846e79062a8cba20637ac87c7ca03632b11e93c4239c7e60440937a"}
+   "sha256":"9a3ddbbf59ab128df10f8dcc853c53a83dbb9fdaab9fc185fcb62f8ed4d057d7"}
 
 → tools/call office_verify {"path":"demo/deck.pptx","source":"demo/source.xlsx",
-   "expected_sha256":"70b4c348d08add9f9fa1e2d6301429fa0194571fda8e5cdb4b9d4262693c0600"}
+   "expected_sha256":"6864ef1aaf8ce5c117fd102d1d08cb79ef2597465b0341b2dd02eee5d482ef96"}
 ← {"proven":false,"format":"pptx",
    "artifact":{"path":"demo/deck.pptx",
-               "sha256":"acb901291846e79062a8cba20637ac87c7ca03632b11e93c4239c7e60440937a", ...},
+               "sha256":"9a3ddbbf59ab128df10f8dcc853c53a83dbb9fdaab9fc185fcb62f8ed4d057d7", ...},
    "checks":[
      {"id":"formulas","status":"skipped","blocking":false, ...},
      {"id":"layout","status":"passed","blocking":true,"reason":"no layout findings in 2 slide(s)"},
@@ -164,7 +164,7 @@ The following was captured from a live `office-proof-mcp stdio` session. Paths a
      {"id":"artifact","status":"failed","blocking":true,
       "reason":"sha256 does not match expected_sha256",
       "evidence":{"matches_expected":false, ...}}],
-   "evidence":{"head":"2a3d29911376c97fee70e5e01b40ea3bccc833961b8ce65d654abd3ffa526a8e", ...}}
+   "evidence":{"head":"7e9ed3d42e92fb17d3e3ede05fc55b688adec7c24f6574e7782c297450154b11", ...}}
 ```
 
 The second verification still passes layout, consistency and integrity — the only change was an appended slide — but the artifact digest no longer matches, so `proven` is `false`.
@@ -290,3 +290,5 @@ Scores: office-proof-mcp **4/4**; `office-word-mcp-server` 1/1; `office-powerpoi
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+<!-- mcp-name: io.github.Balanov/office-proof-mcp -->

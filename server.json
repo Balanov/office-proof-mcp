@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Balanov/office-proof-mcp",
+  "title": "Office Proof MCP",
+  "description": "Creates, edits and proves Word, Excel and PowerPoint files locally with fail-closed verification.",
+  "repository": {
+    "url": "https://github.com/Balanov/office-proof-mcp",
+    "source": "github"
+  },
+  "version": "0.1.2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "office-proof-mcp",
+      "version": "0.1.2",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "stdio"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "OFFICE_PROOF_EVIDENCE_KEY",
+          "description": "Optional HMAC key that signs evidence records; without it records are hash-chained but unsigned.",
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
