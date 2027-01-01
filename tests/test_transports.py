@@ -8,6 +8,7 @@ import unittest
 import urllib.error
 import urllib.request
 
+from office_proof_mcp import __version__
 from office_proof_mcp.transport_http import create_http_server
 
 
@@ -63,7 +64,7 @@ class StdioTests(unittest.TestCase):
     def test_cli_version(self):
         env = dict(os.environ, PYTHONPATH=str(_support.SRC))
         out = subprocess.check_output([sys.executable, "-m", "office_proof_mcp", "--version"], env=env, text=True)
-        self.assertIn("0.1.0", out)
+        self.assertIn(__version__, out)
 
 
 class HttpTests(unittest.TestCase):

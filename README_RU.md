@@ -9,13 +9,11 @@
 
 ## Установка
 
-Из клона репозитория:
-
 ```bash
-python -m pip install -e ".[formulas]"
+python -m pip install "office-proof-mcp[formulas]"
 ```
 
-Опциональный extra `formulas` включает пересчёт формул Excel для `office_verify` и запись кешированных значений. Без него проверка формул в книгах с формулами возвращает `skipped`, а `proven` равен `false`; книги без формул всё равно проходят. Имя дистрибутива — `office-proof-mcp`; после публикации эквивалентная установка: `python -m pip install "office-proof-mcp[formulas]"`.
+Опциональный extra `formulas` включает пересчёт формул Excel для `office_verify` и запись кешированных значений. Без него проверка формул в книгах с формулами возвращает `skipped`, а `proven` равен `false`; книги без формул всё равно проходят. Из клона репозитория: `python -m pip install -e ".[formulas]"`.
 
 Требуется Python 3.10+ (CI гоняет 3.10 и 3.13 на Ubuntu, Windows и macOS). Числа бенчмарка ниже измерены на Python 3.14.7 под Windows 11.
 
@@ -90,7 +88,7 @@ office-proof-mcp http --host 127.0.0.1 --port 8765 --path /mcp
 ```text
 → initialize {"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{...}}
 ← {"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},
-   "serverInfo":{"name":"office-proof-mcp","version":"0.1.0","title":"office-proof-mcp"}, ...}
+   "serverInfo":{"name":"office-proof-mcp","version":"0.1.1","title":"office-proof-mcp"}, ...}
 → tools/list
 ← 18 tools: docx_outline, docx_find, docx_paragraph, docx_table, docx_create, docx_replace,
   xlsx_sheets, xlsx_range, xlsx_find, xlsx_formulas, xlsx_create, xlsx_set_cells,
@@ -100,18 +98,18 @@ office-proof-mcp http --host 127.0.0.1 --port 8765 --path /mcp
    "rows":[["Metric","Value"],["Revenue",120],["Profit",{"formula":"=B2-40"}]]}]}
 ← {"ok":true,"path":"demo/source.xlsx","sheets":["Summary"],"rows":3,"formula_cells":1,
    "cached_values_written":1,"uncached":[],
-   "sha256":"576f45c162addf67b889e6fe9289fe0f6593aa2c44e77108aa03576365076153"}
+   "sha256":"b1e54cb5a3d758729ddb21b51bbfd4cf1969eeff6f42121521f53b77eb13f266"}
 
 → tools/call pptx_create {"path":"demo/deck.pptx","title":"Demo deck","slides":[
    {"title":"Numbers","bullets":["Revenue 120"],
     "table":{"rows":[["Metric","Value"],["Revenue","120"]],"header":true}}]}
 ← {"ok":true,"path":"demo/deck.pptx","format":"pptx","slides":1,
-   "sha256":"994635fb4400ccc2216a7228b6f92bf0f012dfdd91c915632da5a060aeb9036f"}
+   "sha256":"70b4c348d08add9f9fa1e2d6301429fa0194571fda8e5cdb4b9d4262693c0600"}
 
 → tools/call office_verify {"path":"demo/deck.pptx","source":"demo/source.xlsx"}
 ← {"proven":true,"format":"pptx",
    "artifact":{"path":"demo/deck.pptx",
-               "sha256":"994635fb4400ccc2216a7228b6f92bf0f012dfdd91c915632da5a060aeb9036f", ...},
+               "sha256":"70b4c348d08add9f9fa1e2d6301429fa0194571fda8e5cdb4b9d4262693c0600", ...},
    "checks":[
      {"id":"formulas","status":"skipped","blocking":false,
       "reason":"formula recomputation applies only to .xlsx workbooks"},
@@ -127,18 +125,18 @@ office-proof-mcp http --host 127.0.0.1 --port 8765 --path /mcp
      {"id":"artifact","status":"passed","blocking":true,
       "reason":"sha256 recorded; artifact matches the verified bytes"}],
    "evidence":{"genesis":"0000000000000000000000000000000000000000000000000000000000000000",
-     "head":"601356e1d28e5dc9e3ca5cf8996934f6c778749374bb0156bef3396877e7e134",
+     "head":"e0a98c9dda6a8016a94eed4df440da450086a3a2cfcd7e4c247d0a2f0784e8b4",
      "signed":false, "report_digest":"...", "records":[ ... 5 chained records ... ]}}
 
 → tools/call pptx_add_slide {"path":"demo/deck.pptx","title":"Added after proof","bullets":["changed"]}
 ← {"ok":true,"path":"demo/deck.pptx","slides":2,"index":2,
-   "sha256":"ae8c0084b605c2c344018826eedc440e4901611e107818d15454b509cd88fbf6"}
+   "sha256":"acb901291846e79062a8cba20637ac87c7ca03632b11e93c4239c7e60440937a"}
 
 → tools/call office_verify {"path":"demo/deck.pptx","source":"demo/source.xlsx",
-   "expected_sha256":"994635fb4400ccc2216a7228b6f92bf0f012dfdd91c915632da5a060aeb9036f"}
+   "expected_sha256":"70b4c348d08add9f9fa1e2d6301429fa0194571fda8e5cdb4b9d4262693c0600"}
 ← {"proven":false,"format":"pptx",
    "artifact":{"path":"demo/deck.pptx",
-               "sha256":"ae8c0084b605c2c344018826eedc440e4901611e107818d15454b509cd88fbf6", ...},
+               "sha256":"acb901291846e79062a8cba20637ac87c7ca03632b11e93c4239c7e60440937a", ...},
    "checks":[
      {"id":"formulas","status":"skipped","blocking":false, ...},
      {"id":"layout","status":"passed","blocking":true,"reason":"no layout findings in 2 slide(s)"},
@@ -148,7 +146,7 @@ office-proof-mcp http --host 127.0.0.1 --port 8765 --path /mcp
      {"id":"artifact","status":"failed","blocking":true,
       "reason":"sha256 does not match expected_sha256",
       "evidence":{"matches_expected":false, ...}}],
-   "evidence":{"head":"5c4abb9baf70f3048996cff8de12466e39ad1c353e4b6c24a5e17316c04c36fb", ...}}
+   "evidence":{"head":"2a3d29911376c97fee70e5e01b40ea3bccc833961b8ce65d654abd3ffa526a8e", ...}}
 ```
 
 Вторая проверка по-прежнему проходит по вёрстке, согласованности и целостности — единственным изменением был добавленный слайд — но дайджест артефакта больше не совпадает, поэтому `proven` равен `false`.

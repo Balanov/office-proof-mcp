@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "office-proof-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Local-first MCP server that creates, edits and proves Microsoft Office files."
 readme = "README.md"
 requires-python = ">=3.10"
