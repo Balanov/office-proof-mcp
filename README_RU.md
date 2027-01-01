@@ -7,6 +7,12 @@
 - Работает с Claude Code, Codex и любым MCP-клиентом, поддерживающим `tools/list` и `tools/call`.
 - [English](README.md) | Русский
 
+## Попробовать онлайн
+
+[![Balanov/office-proof-mcp MCP server](https://glama.ai/mcp/servers/Balanov/office-proof-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Balanov/office-proof-mcp)
+
+В [листинге Glama](https://glama.ai/mcp/servers/Balanov/office-proof-mcp) видны инструменты и оценка качества, а сервер можно проверить онлайн через MCP Inspector до установки.
+
 ## Установка
 
 ```bash

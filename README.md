@@ -25,6 +25,12 @@ A local-first MCP server that creates, reads, edits and **proves** Microsoft Wor
 - Works with Claude Code, Codex or any MCP client that speaks `tools/list` and `tools/call`.
 - English | [Русский](README_RU.md)
 
+## Try it online
+
+[![Balanov/office-proof-mcp MCP server](https://glama.ai/mcp/servers/Balanov/office-proof-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Balanov/office-proof-mcp)
+
+The [Glama listing](https://glama.ai/mcp/servers/Balanov/office-proof-mcp) shows the tools and a quality score, and lets you test the server online with the MCP Inspector before installing.
+
 ## Install
 
 ```bash
